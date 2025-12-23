@@ -1,225 +1,102 @@
-# LMS Platform - Next.js Learning Management System
+# LearnY - Modern Learning Management System (LMS)
 
-A production-grade Learning Management System built with Next.js 14, TypeScript, Prisma, and MySQL.
+Platform LMS canggih yang dibangun dengan teknologi Modern Web (Next.js 14) untuk memfasilitasi pembelajaran online yang efektif, interaktif, dan mudah dikelola.
 
-## 🚀 Features
+## 🌟 Fitur Utama (Detailed Features)
 
-### **3 User Roles**
-- **Admin**: Manage users, approve courses, view platform analytics
-- **Instructor**: Create courses, manage content, grade submissions
-- **Student**: Enroll in courses, track progress, submit assignments
+Berikut adalah rincian lengkap fitur yang tersedia dalam aplikasi Learning Management System ini:
 
-### **Core Functionality**
-- ✅ JWT Authentication with role-based access control (RBAC)
-- ✅ Course management with modules and lessons
-- ✅ Video, text, and file-based lessons
-- ✅ Quiz system with MCQ and Essay questions
-- ✅ Assignment submission and grading
-- ✅ Progress tracking and completion certificates
-- ✅ Real-time enrollment and analytics
-- ✅ Responsive dark mode UI
+### 1. 🔐 Autentikasi & Keamanan
+Sistem keamanan yang kuat untuk melindungi data pengguna dan memastikan akses yang tepat.
+*   **Secure Login & Register**: Pendaftaran dan masuk akun dengan validasi data yang ketat.
+*   **Role-Based Access Control (RBAC)**: Pembagian hak akses yang jelas antara **Admin**, **Instructor**, dan **Student**.
+*   **Middleware Protection**: Rute halaman dilindungi secara server-side, mencegah akses tidak sah ke halaman khusus role tertentu.
+*   **JWT Session**: Manajemen sesi menggunakan JSON Web Token yang aman dan efisien.
+*   **Password Encryption**: Password pengguna dienkripsi menggunakan Bcrypt untuk keamanan maksimal.
 
-## 📋 Prerequisites
+### 2. 👨‍🎓 Fitur Siswa (Student)
+Antarmuka pembelajaran yang intuitif agarsiswa dapat fokus pada materi.
+*   **Katalog Kursus**: Menjelajahi berbagai kursus yang tersedia dengan fitur pencarian dan filter kategori.
+*   **Student Dashboard**: Halaman khusus untuk melihat kursus yang sedang diikuti, progres belajar, dan nilai.
+*   **Pembelajaran Interaktif**:
+    *   **Video Player**: Menonton materi video pembelajaran secara langsung.
+    *   **Rich Text Lessons**: Membaca materi teks dengan format yang rapi dan mudah dipahami.
+    *   **Progress Tracking**: Menandai materi yang sudah selesai dan melihat persentase penyelesaian kursus secara real-time.
+*   **Sistem Ujian & Tugas**:
+    *   **Kuis Interaktif**: Mengerjakan kuis pilihan ganda (MCQ) atau esai dengan batasan waktu.
+    *   **Submission Tugas**: Mengumpulkan tugas dalam bentuk file atau teks.
+    *   **Lihat Nilai**: Melihat hasil kuis dan umpan balik (feedback) dari instruktur secara instan.
 
-- Node.js 18+ 
-- MySQL 8.0+
-- npm or yarn
+### 3. 👨‍🏫 Fitur Instruktur (Instructor)
+Alat lengkap bagi pengajar untuk membuat dan mengelola konten kursus.
+*   **Manajemen Kursus**: Membuat, mengedit, dan menghapus kursus. Mengatur status kursus (Draft/Published).
+*   **Curriculum Builder**:
+    *   Jalan pintas mudah untuk membuat **Modul** dan **Pelajaran (Lessons)**.
+    *   Mengatur urutan materi kurikulum.
+*   **Rich Content Editor**: Membuat materi pelajaran dengan teks kaya format (bold, list, link, gambar).
+*   **Pembuat Kuis & Tugas**:
+    *   Menambahkan pertanyaan kuis ke dalam pelajaran.
+    *   Membuat tugas dengan tenggat waktu (deadline).
+*   **Manajemen Siswa & Penilaian**:
+    *   Melihat daftar siswa yang terdaftar di kursus.
+    *   Memeriksa dan memberi nilai pada tugas siswa.
+    *   Memberikan feedback personal kepada siswa.
 
-## 🛠️ Installation
-
-### 1. Clone the repository
-
-```bash
-cd learningmanagement
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Set up environment variables
-
-Create a `.env` file in the root directory:
-
-```env
-# Database
-DATABASE_URL="mysql://user:password@localhost:3306/lms_db"
-
-# JWT Secrets
-JWT_ACCESS_SECRET="your-access-secret-key-change-this-in-production"
-JWT_REFRESH_SECRET="your-refresh-secret-key-change-this-in-production"
-
-# App URL
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-```
-
-### 4. Set up the database
-
-```bash
-# Push Prisma schema to database
-npm run db:push
-
-# Seed the database with sample data
-npm run db:seed
-```
-
-### 5. Run the development server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## 👤 Demo Credentials
-
-After seeding the database, you can login with:
-
-- **Admin**: `admin@lms.com` / `password123`
-- **Instructor**: `sarah@lms.com` / `password123`
-- **Student**: `alex@lms.com` / `password123`
-
-## 📁 Project Structure
-
-```
-learningmanagement/
-├── app/                      # Next.js App Router
-│   ├── (auth)/              # Auth routes (login, register)
-│   ├── admin/               # Admin dashboard
-│   ├── instructor/          # Instructor dashboard
-│   ├── student/             # Student dashboard
-│   ├── api/                 # API routes
-│   │   ├── auth/           # Authentication endpoints
-│   │   ├── courses/        # Course management
-│   │   ├── enrollments/    # Enrollment endpoints
-│   │   └── ...
-│   ├── globals.css         # Global styles
-│   └── layout.tsx          # Root layout
-├── components/              # React components
-│   ├── ui/                 # UI components (Button, Card, etc.)
-│   └── layouts/            # Layout components (Sidebar, Header)
-├── lib/                     # Utilities and helpers
-│   ├── auth/               # JWT and password utilities
-│   ├── db/                 # Prisma client
-│   └── utils/              # Validation and API helpers
-├── prisma/                  # Prisma schema and migrations
-│   ├── schema.prisma       # Database schema
-│   └── seed.ts             # Seed script
-└── middleware.ts            # Next.js middleware for auth
-```
-
-## 🗄️ Database Schema
-
-### Main Models
-- **User**: Admin, Instructor, Student roles
-- **Course**: Title, description, status (DRAFT/PUBLISHED)
-- **Module**: Course sections with ordering
-- **Lesson**: Video, text, or file content
-- **Enrollment**: Student course enrollments with progress
-- **Quiz**: Assessments with questions
-- **Assignment**: Homework with submissions
-- **Submission**: Student quiz/assignment submissions
-
-## 🔐 Authentication Flow
-
-1. User registers or logs in
-2. Server generates JWT access token (15min) and refresh token (7 days)
-3. Tokens stored in HTTP-only cookies
-4. Middleware verifies tokens and enforces RBAC
-5. User redirected to role-specific dashboard
-
-## 🎨 UI Design
-
-- **Framework**: Tailwind CSS
-- **Font**: Lexend (Google Fonts)
-- **Icons**: Material Symbols
-- **Theme**: Dark mode with custom color palette
-- **Components**: Reusable UI components with variants
-
-## 📚 API Routes
-
-### Authentication
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `POST /api/auth/logout` - User logout
-
-### Courses
-- `GET /api/courses` - List courses
-- `POST /api/courses` - Create course (instructor)
-- `GET /api/courses/[id]` - Get course details
-- `PATCH /api/courses/[id]` - Update course
-- `DELETE /api/courses/[id]` - Delete course
-
-### Enrollments
-- `POST /api/enrollments` - Enroll in course
-- `GET /api/enrollments` - Get user enrollments
-
-### Progress
-- `POST /api/progress` - Mark lesson complete
-- `GET /api/progress/[courseId]` - Get course progress
-
-## 🚀 Deployment
-
-### Build for production
-
-```bash
-npm run build
-npm start
-```
-
-### Environment Variables for Production
-
-Make sure to set strong JWT secrets and use a production MySQL database.
-
-## 📝 Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm start` - Start production server
-- `npm run lint` - Run ESLint
-- `npm run db:push` - Push Prisma schema to database
-- `npm run db:seed` - Seed database with sample data
-- `npm run db:studio` - Open Prisma Studio
-
-## 🔧 Tech Stack
-
-- **Framework**: Next.js 14 (App Router)
-- **Language**: TypeScript
-- **Database**: MySQL with Prisma ORM
-- **Authentication**: JWT (jsonwebtoken)
-- **Styling**: Tailwind CSS
-- **Validation**: Zod
-- **Password Hashing**: bcrypt
-
-## 📖 Documentation
-
-For detailed feature documentation, see [fitur.md](../../../.gemini/antigravity/brain/5a89f236-ab93-4cd2-bd13-5d6cae5f466c/fitur.md)
-
-## 🤝 Contributing
-
-This is a demo project. Feel free to fork and customize for your needs.
-
-## 📄 License
-
-MIT License - feel free to use this project for learning or commercial purposes.
-
-## 🐛 Known Issues
-
-- Email notifications are stubbed (need email service integration)
-- File uploads use local filesystem (need cloud storage for production)
-- No real-time features yet (consider WebSockets for chat)
-
-## 🎯 Future Enhancements
-
-- Real-time chat between instructor and students
-- Course preview for non-enrolled users
-- Advanced analytics dashboard
-- Certificate PDF generation
-- Payment integration
-- Multi-language support
+### 4. 👮 Fitur Admin
+Kontrol penuh atas seluruh ekosistem platform.
+*   **Dashboard Analitik**: Melihat ringkasan data platform (Total User, Total Kursus, Kursus Aktif, dll).
+*   **Manajemen Pengguna (User Management)**:
+    *   Melihat daftar seluruh pengguna.
+    *   Menambah pengguna baru, mengedit data, atau menghapus pengguna.
+    *   Mengubah role pengguna (misal: upgrade murid menjadi instruktur).
+*   **Moderasi Kursus**: Memantau semua kursus yang dibuat di platform.
 
 ---
 
-Built with ❤️ using Next.js and Prisma
+## 🛠️ Teknologi yang Digunakan (Tech Stack)
+
+Aplikasi ini dibangun menggunakan  teknologi terkini untuk performa dan skalabilitas terbaik:
+
+*   **Frontend**: Next.js 14, React, Tailwind CSS
+*   **Backend**: Next.js API Routes (Serverless functions)
+*   **Database**: MySQL (via Prisma ORM)
+*   **Bahasa**: TypeScript (Full type-safety)
+*   **Auth**: JWT, Bcrypt
+*   **UI Components**: Custom components dengan desain modern dan responsif.
+
+## 🚀 Cara Menjalankan Project (Local Development)
+
+Ikuti langkah ini untuk menjalankan aplikasi di komputer Anda:
+
+1.  **Clone Repository**
+    ```bash
+    git clone https://github.com/username/repo-name.git
+    cd learningmanagement
+    ```
+
+2.  **Install Dependencies**
+    ```bash
+    npm install
+    ```
+
+3.  **Setup Environment Variables**
+    Buat file `.env` dan isi dengan konfigurasi database Anda (contoh ada di `.env.example`).
+
+4.  **Setup Database**0
+    ```bash
+    npx prisma db push
+    npx prisma db seed
+    ```
+
+5.  **Jalankan Server**
+    ```bash
+    npm run dev
+    ```
+
+Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
+
+## 👤 Akun Demo
+
+*   **Admin**: `admin@lms.com` / `password123`
+*   **Instructor**: `sarah@lms.com` / `password123`
+*   **Student**: `alex@lms.com` / `password123`

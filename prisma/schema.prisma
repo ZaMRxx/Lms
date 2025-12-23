@@ -1,0 +1,228 @@
+// This is your Prisma schema file
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  INSTRUCTOR
+  STUDENT
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ContentType {
+  VIDEO
+  TEXT
+  FILE
+}
+
+enum QuestionType {
+  MCQ
+  ESSAY
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  password_hash String
+  avatar        String?  // URL to profile image
+  role          Role     @default(STUDENT)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  // Relations
+  courses_taught Course[]     @relation("InstructorCourses")
+  enrollments    Enrollment[]
+  progress       Progress[]
+  submissions    Submission[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model Course {
+  id           String       @id @default(uuid())
+  title        String
+  description  String       @db.Text
+  thumbnail    String?
+  category     String?
+  status       CourseStatus @default(DRAFT)
+  instructor_id String
+  created_at   DateTime     @default(now())
+  updated_at   DateTime     @updatedAt
+
+  // Relations
+  instructor  User         @relation("InstructorCourses", fields: [instructor_id], references: [id], onDelete: Cascade)
+  modules     Module[]
+  enrollments Enrollment[]
+
+  @@index([instructor_id])
+  @@index([status])
+  @@index([category])
+  @@map("courses")
+}
+
+model Module {
+  id         String   @id @default(uuid())
+  course_id  String
+  title      String
+  order      Int
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  course  Course   @relation(fields: [course_id], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([course_id])
+  @@index([order])
+  @@map("modules")
+}
+
+model Lesson {
+  id            String      @id @default(uuid())
+  module_id     String
+  title         String
+  content_type  ContentType
+  content_value String      @db.Text
+  order         Int
+  created_at    DateTime    @default(now())
+  updated_at    DateTime    @updatedAt
+
+  // Relations
+  module      Module       @relation(fields: [module_id], references: [id], onDelete: Cascade)
+  progress    Progress[]
+  quizzes     Quiz[]
+  assignments Assignment[]
+
+  @@index([module_id])
+  @@index([order])
+  @@map("lessons")
+}
+
+model Enrollment {
+  id               String    @id @default(uuid())
+  user_id          String
+  course_id        String
+  progress_percent Int       @default(0)
+  enrolled_at      DateTime  @default(now())
+  completed_at     DateTime?
+
+  // Relations
+  user   User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, course_id])
+  @@index([user_id])
+  @@index([course_id])
+  @@map("enrollments")
+}
+
+model Progress {
+  id           String   @id @default(uuid())
+  user_id      String
+  lesson_id    String
+  completed_at DateTime @default(now())
+
+  // Relations
+  user   User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lesson_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, lesson_id])
+  @@index([user_id])
+  @@index([lesson_id])
+  @@map("progress")
+}
+
+model Quiz {
+  id          String   @id @default(uuid())
+  lesson_id   String
+  title       String
+  time_limit  Int? // in minutes
+  total_score Int      @default(100)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  lesson      Lesson       @relation(fields: [lesson_id], references: [id], onDelete: Cascade)
+  questions   Question[]
+  submissions Submission[]
+
+  @@index([lesson_id])
+  @@map("quizzes")
+}
+
+model Question {
+  id             String       @id @default(uuid())
+  quiz_id        String
+  type           QuestionType
+  question_text  String       @db.Text
+  options        Json? // For MCQ: ["option1", "option2", "option3", "option4"]
+  correct_answer String? // For MCQ: index of correct option
+  points         Int          @default(10)
+  order          Int
+  created_at     DateTime     @default(now())
+
+  // Relations
+  quiz Quiz @relation(fields: [quiz_id], references: [id], onDelete: Cascade)
+
+  @@index([quiz_id])
+  @@index([order])
+  @@map("questions")
+}
+
+model Assignment {
+  id          String   @id @default(uuid())
+  lesson_id   String
+  title       String
+  description String   @db.Text
+  due_date    DateTime?
+  max_score   Int      @default(100)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  lesson      Lesson       @relation(fields: [lesson_id], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@index([lesson_id])
+  @@index([due_date])
+  @@map("assignments")
+}
+
+model Submission {
+  id            String    @id @default(uuid())
+  user_id       String
+  quiz_id       String?
+  assignment_id String?
+  answer_data   Json // For quiz: {questionId: answer}, for assignment: {text: "", fileUrl: ""}
+  score         Int?
+  feedback      String?   @db.Text
+  submitted_at  DateTime  @default(now())
+  graded_at     DateTime?
+
+  // Relations
+  user       User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  quiz       Quiz?       @relation(fields: [quiz_id], references: [id], onDelete: Cascade)
+  assignment Assignment? @relation(fields: [assignment_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([quiz_id])
+  @@index([assignment_id])
+  @@index([submitted_at])
+  @@map("submissions")
+}
